@@ -11,6 +11,9 @@ config_nginx() {
   if [ -z "${HTTP_PORT}" ]; then
     HTTP_PORT=80
   fi
+  if [ -z "${HTTPS_PORT}" ]; then
+    HTTPS_PORT=443
+  fi
   if [ -z "${USE_LB}" ]; then
     USE_LB=1
   fi
@@ -62,10 +65,9 @@ config_https() {
 
   config_nginx "${config_file}"
 
-  if [ -z "${HTTPS_PORT}" ]; then
-    HTTPS_PORT=443
-  fi
-
+  # HTTPS_PORT 的默认化在 config_nginx() 内提前完成：HTTP 部署不经过本函数，
+  # 「非标准端口」判断若读到未定义的 HTTPS_PORT 会恒真，把 X-Forwarded-Host
+  # 误改为 $host:$server_port（默认 :80 部署下后端拿到 example.com:80）。
   sed -i "s@server web:.*;@server localhost:51980;@g" "${config_file}"
 
   if [ "${HTTPS_PORT}" != "443" ]; then
