@@ -1,7 +1,7 @@
 ARG VERSION=dev
 FROM nineaiyu/xadmin-client:${VERSION} AS client
 
-FROM nginx:1.31.5-alpine
+FROM nginx:1.31.10-alpine
 
 ARG ALPINE_MIRROR=dl-cdn.alpinelinux.org
 

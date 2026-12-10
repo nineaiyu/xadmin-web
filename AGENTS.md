@@ -10,7 +10,7 @@
 
 | 路径 | 内容 |
 |------|------|
-| `Dockerfile` | 多阶段：`FROM nineaiyu/xadmin-client:${VERSION}` 取构建产物（`/usr/share/nginx/html`）→ 落 `nginx:1.31.5-alpine` 的 `/opt/xadmin-client`；apk 装 `curl`（**healthcheck 依赖**，删了容器会 unhealthy）；`ARG ALPINE_MIRROR` 换源 |
+| `Dockerfile` | 多阶段：`FROM nineaiyu/xadmin-client:${VERSION}` 取构建产物（`/usr/share/nginx/html`）→ 落 `nginx:1.31.10-alpine` 的 `/opt/xadmin-client`；apk 装 `curl`（**healthcheck 依赖**，删了容器会 unhealthy）；`ARG ALPINE_MIRROR` 换源 |
 | `default.conf` | SPA 文档层 server（内网 51980）：安全头 / **CSP 强制头** / 静态缓存策略 / `^/(api|ws|flower|media|api-docs)` 转发 / `/web/health/`（纯 nginx 端点，**是 installer 容器 healthcheck 契约**） |
 | `xadmin-api-conf` | 反代片段（被 `default.conf` 的 location `include`）：`resolver 127.0.0.11 valid=10s ipv6=off` + 变量 `proxy_pass` 转发 `server:8896`；`X-Forwarded-Host` / `X-Forwarded-Proto` 用本机观测值**覆写**（不透传客户端原值） |
 | `http_server.conf` | 对外 80 端口 server → 转发 `localhost:51980`。**放 `sites-enabled/` 只是暂存不生效**——http 块只 include `conf.d/`，由 `init.sh` 的 `config_http` 复制过去才加载 |
