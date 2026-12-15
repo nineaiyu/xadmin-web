@@ -33,8 +33,10 @@ installer 传参契约（`web.yml` + `lb.yml`）：`HTTP_PORT` `USE_LB` `GZIP`�
 2. **安全头只在 server 级声明**：nginx `add_header` 的继承规则是「子级一旦声明即整体不继承」——
    新增响应头一律加在 `default.conf` 的 server 块顶部，不得散落到 location。location 级
    `add_header` 会让该 location 丢掉全部 server 级安全头（CSP、nosniff 全没）。
-   现存例外只有两类：`/static/` 的 `Cache-Control`（有注释说明，有意为之）、
-   `/robots.txt` 与 `/web/health/` 的 `Content-Type`（更优写法是 `default_type`，改这里时顺手收编）。
+   现存例外只剩一类：`/static/` 的 `Cache-Control`（有注释说明，有意为之）。
+   `Content-Type` 一律用 `default_type`（`/robots.txt` 的 `text/plain`、`/web/health/` 的
+   `application/json` 已按此改写）：`add_header Content-Type` 既会让该 location 丢掉
+   server 级安全头，又会与 nginx 自身生成的 Content-Type 并列成重复响应头。
 3. **后端地址必须运行期解析**：`xadmin-api-conf` 用 `resolver 127.0.0.11 valid=10s ipv6=off` +
    变量 `proxy_pass`，**勿改回**静态 `proxy_pass http://server:8896;`——静态写法在 nginx 配置加载期解析域名，
    容器启动顺序（web 早于 server）会 `[emerg] host not found` 且 server 重建换 IP 后必须手工 restart。
